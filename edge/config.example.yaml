@@ -1,5 +1,5 @@
-# Plantilla sin secretos con los valores aprobados por el PM (#6). Copia a edge/config.yaml
-# (ignorado por git) y ajusta. Las rutas relativas se resuelven contra la carpeta de este archivo.
+# Plantilla sin secretos. Copia a edge/config.yaml (ignorado por git) y ajusta.
+# Las rutas relativas se resuelven contra la carpeta de este archivo.
 device_id: edge-laptop-01
 
 camera:
@@ -45,6 +45,6 @@ data_dir: data          # captures.jsonl, uploads.jsonl, images/ (frame completo
 # inferencia nunca esperan a la red. bucket: "" = solo local. Sin credenciales en este archivo:
 # el perfil SSO se renueva con `aws sso login --profile <perfil>` antes de cada sesión.
 aws:
-  bucket: mlops-p4-edge-captures-222629887955
-  profile: mlops-p3     # nombre local libre; debe asumir el rol MLOpsP3. null = AWS_PROFILE
+  bucket: ""           # escribe aquí el bucket de TU cuenta; vacío = solo local
+  profile: null        # nombre del perfil SSO local o null = AWS_PROFILE
   region: us-east-1

@@ -219,7 +219,7 @@ services:
     environment:
       <<: *pipeline-env
       MLFLOW_TRACKING_URI: http://mlflow:5000
-      AWS_PROFILE: ${AWS_PROFILE:?Define AWS_PROFILE en .env (el perfil SSO del equipo, ej. mlops-p3)}
+      AWS_PROFILE: ${AWS_PROFILE:?Define AWS_PROFILE en .env (tu perfil SSO)}
     volumes:
       - ./data/raw:/app/data/raw:ro
       - ./data/derived:/app/data/derived:ro
@@ -251,8 +251,8 @@ services:
       # el bucket de modelos vive en AWS S3 (docs/decisiones-proyecto3.md,
       # sección 9) y se usa el mismo perfil SSO que trainer-worker.
       MODELS_DIR: /app/models
-      AWS_PROFILE: ${AWS_PROFILE:-mlops-p3}
-      EDGE_CAPTURES_BUCKET: ${EDGE_CAPTURES_BUCKET:-mlops-p4-edge-captures-222629887955}
+      AWS_PROFILE: ${AWS_PROFILE:-}
+      EDGE_CAPTURES_BUCKET: ${EDGE_CAPTURES_BUCKET:-}
     volumes:
       # P3-09: `derived` solo lectura -- ml-api valida (manifest.csv), nunca
       # escribe el dataset derivado.

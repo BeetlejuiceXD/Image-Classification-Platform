@@ -26,7 +26,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
-BUCKET = "mlops-p4-edge-captures-222629887955"
+BUCKET = os.environ.get("EDGE_CAPTURES_BUCKET", "")
 PREFIX = "edge-captures/v1/"
 
 
@@ -45,6 +45,8 @@ def portal_items(base: str) -> dict:
 
 
 def main(ids5: list[str], out: Path, portal_url: str, solo_trazabilidad: bool) -> None:
+    if not BUCKET:
+        raise SystemExit("Define EDGE_CAPTURES_BUCKET con el bucket de capturas de tu cuenta")
     local = {}
     for line in (out / "captures.jsonl").read_text(encoding="utf-8").splitlines():
         ev = json.loads(line)["event"]

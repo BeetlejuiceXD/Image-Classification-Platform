@@ -1,7 +1,7 @@
 """Verifica que cada versión de models/registry.json se descarga de S3 por VersionId
 y que su SHA-256 coincide con el registro. Sale con código 1 si algo falla.
 
-    uv run python verify_reload.py [--profile mlops-p3] [--registry ../models/registry.json]
+    uv run python verify_reload.py [--profile tu-perfil] [--registry ../models/registry.json]
         [--version 1.0.0]
 """
 
@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import sys
 import tarfile
 from pathlib import Path
@@ -60,7 +61,7 @@ def verify_version(s3, version: str, data: dict, dist: Path) -> bool:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    p.add_argument("--profile", default="mlops-p3")
+    p.add_argument("--profile", default=os.environ.get("AWS_PROFILE"))
     p.add_argument("--registry", type=Path, default=ROOT / "models" / "registry.json")
     p.add_argument("--version", help="Verifica solo esta versión del registro (p. ej. 1.0.0).")
     args = p.parse_args(argv)

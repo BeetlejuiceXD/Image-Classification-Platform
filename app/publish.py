@@ -238,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--run-id", required=True)
     p.add_argument("--version", required=True)
     p.add_argument("--bucket")
-    p.add_argument("--profile", default="mlops-p3")
+    p.add_argument("--profile", default=os.environ.get("AWS_PROFILE"))
     p.add_argument(
         "--endpoint-url", help="S3 compatible (p. ej. MinIO); sin perfil, credenciales por env"
     )

@@ -32,7 +32,7 @@ calidad (accuracy en val, 0 diferencias de clase en las 20 referencias de P4-01)
 
 ```bash
 cp edge/config.example.yaml edge/config.yaml
-aws s3api get-object --bucket mlops-p3-models-222629887955   --key models/edge/1.0.0-int8/model_int8.onnx   --version-id 8xfGLRI8Mlq07SyM9hsODKBfuC1c24ig edge/models/model_int8.onnx
+aws s3api get-object --bucket mlops-p3-models-738154461779 --key models/edge/1.0.0-int8/model_int8.onnx --version-id D9Eb6Tdqm4vZMdBpukZ9HU9bzTnR2Ps8 edge/models/model_int8.onnx
 python -m edge status          # debe decir "sha256      : OK"
 ```
 
@@ -65,8 +65,8 @@ python -m edge.tools.generic_resnet18 --setup
 | `crop` | `{center_square: 0.8}` | Cuadrado centrado, 80% del lado menor. También `null` o `{x, y, width, height}` en píxeles |
 | `model.registry` | `../models/edge_registry.json` | El SHA también debe coincidir con `model_sha256` del registro (#6) |
 | `capture.mode` | `manual` | `manual`: Enter captura, `q` sale. `interval`: cada `interval_seconds` (10), Ctrl+C sale |
-| `aws.bucket` | `mlops-p4-edge-captures-222629887955` | Destino del envío (P4-09); `""` = solo local |
-| `aws.profile` | `mlops-p3` | Perfil SSO local que asume `MLOpsP3`; `null` = `AWS_PROFILE` o la cadena por defecto |
+| `aws.bucket` | `""` en la plantilla; `mlops-p4-edge-captures-738154461779` para el fork | Destino del envío (P4-09); `""` = solo local |
+| `aws.profile` | `null` en la plantilla | Perfil SSO local propio; `null` = `AWS_PROFILE` o la cadena por defecto |
 | `aws.region` | `us-east-1` | |
 
 Si la cámara no abre, revisa `python -m edge cameras` y ajusta `camera.name` (o `camera.index`).

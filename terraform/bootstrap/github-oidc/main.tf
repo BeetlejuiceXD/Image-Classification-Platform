@@ -25,8 +25,8 @@ resource "aws_iam_role" "github_actions" {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
           "token.actions.githubusercontent.com:sub" = [
-            "repo:karenelizabg@153574034/proyecto-fase3-MLOPS@1381627489:ref:refs/heads/main",
-            "repo:karenelizabg@153574034/proyecto-fase3-MLOPS@1381627489:pull_request",
+            "${var.github_repository_subject}:ref:refs/heads/main",
+            "${var.github_repository_subject}:pull_request",
           ]
         }
       }

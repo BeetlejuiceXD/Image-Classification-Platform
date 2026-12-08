@@ -1,0 +1,9 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {"Sid": "ListCapturasEdge", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::__EDGE_CAPTURES_BUCKET__"},
+    {"Sid": "ReadCapturasEdge", "Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::__EDGE_CAPTURES_BUCKET__/*"},
+    {"Sid": "ListModelosP3", "Effect": "Allow", "Action": "s3:ListBucket", "Resource": "arn:aws:s3:::__MODELS_BUCKET__"},
+    {"Sid": "ReadModelosP3", "Effect": "Allow", "Action": ["s3:GetObject", "s3:GetObjectVersion"], "Resource": "arn:aws:s3:::__MODELS_BUCKET__/*"}
+  ]
+}

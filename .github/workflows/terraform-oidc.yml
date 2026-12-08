@@ -37,7 +37,7 @@ jobs:
     name: Verify AWS OIDC on main only
     needs: validate
     if: >-
-      github.repository == 'karenelizabg/proyecto-fase3-MLOPS' &&
+      github.repository == 'BeetlejuiceXD/Proyecto04-MLOps' &&
       github.ref == 'refs/heads/main' &&
       (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest

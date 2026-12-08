@@ -1,18 +1,23 @@
 # Proyecto04-MLOps
 
+> **Fork de portafolio de BeetlejuiceXD.** Proyecto realizado en equipo a partir del
+> [repositorio de Andy](https://github.com/Andy-752109/Proyecto04-MLOps).
+> Los datos y modelos ya están verificados en la cuenta AWS propia `738154461779`;
+> el portal EC2 aún está pendiente. Las URL y evidencias históricas de abajo
+> corresponden al despliegue original del equipo, cuya infraestructura preparó Karen.
+> Consulta el [estado de la migración](docs/migracion-fork-aws.md) antes de usar AWS.
+
 ## Proyecto 4 — Clasificación en Edge
 
-P4 lleva el clasificador `cat`/`dog` de P3 (`1.0.0`, PyTorch) a una laptop Windows 10 con cámara USB. Convierte el checkpoint a ONNX FP32, verifica paridad y aplica cuantización estática INT8 QDQ por canal (`1.0.0-int8`). La cámara y la inferencia funcionan localmente; cada captura guarda fotografía y evento antes de intentar el envío asíncrono a S3. `ml-api` lee los eventos de S3 y el portal de evaluación, desplegado en **AWS EC2 (`us-east-1`)**, los muestra en **Capturas Edge** ([despliegue y acceso](docs/p4/portal-aws.md)).
+P4 lleva el clasificador `cat`/`dog` de P3 (`1.0.0`, PyTorch) a una laptop Windows 10 con cámara USB. Convierte el checkpoint a ONNX FP32, verifica paridad y aplica cuantización estática INT8 QDQ por canal (`1.0.0-int8`). La cámara y la inferencia funcionan localmente; cada captura guarda fotografía y evento antes de intentar el envío asíncrono a S3. `ml-api` lee los eventos de S3 y el portal de evaluación original del equipo, desplegado en **AWS EC2 (`us-east-1`)**, los muestra en **Capturas Edge** ([despliegue original](docs/p4/portal-aws.md)).
 
 ### Inicio rápido para evaluadores: sin cámara y sin AWS
 
-En **Windows x64**, instala **Python 3.12 de 64 bits**, Git y [GitHub CLI](https://cli.github.com/). Python 3.10 no satisface `onnxruntime==1.30.0`, fijado en `edge/requirements.txt`. El repositorio es **privado**, así que necesitas acceso autorizado a GitHub para clonarlo; si ya recibiste el modelo, no necesitas acceso al Release ni credenciales AWS para esta inferencia local. Abre PowerShell y ejecuta todo desde la raíz del clon:
+En **Windows x64**, instala **Python 3.12 de 64 bits** y Git. [GitHub CLI](https://cli.github.com/) solo hace falta si vas a descargar el Release privado del repositorio original. Python 3.10 no satisface `onnxruntime==1.30.0`, fijado en `edge/requirements.txt`. Si el fork sigue privado, necesitas acceso autorizado a GitHub para clonarlo; si ya recibiste el modelo, no necesitas acceso al Release ni credenciales AWS para esta inferencia local. Abre PowerShell y ejecuta todo desde la raíz del clon:
 
 ```powershell
-gh auth status
-if ($LASTEXITCODE -ne 0) { throw 'Se requiere acceso autorizado a GitHub' }
-gh repo clone Andy-752109/Proyecto04-MLOps
-if ($LASTEXITCODE -ne 0) { throw 'No se pudo clonar el repositorio privado' }
+git clone https://github.com/BeetlejuiceXD/Proyecto04-MLOps.git
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo clonar el fork' }
 Set-Location Proyecto04-MLOps
 python --version                         # muestra el Python activo antes de crear el venv
 py -3.12 -m venv .venv-edge
@@ -137,17 +142,18 @@ En modo manual, presiona Enter cuando `run` lo solicite. La captura permanece en
 
 ### Operación completa con cámara y AWS (opcional)
 
-En la laptop `edge-laptop-01`: Windows 10 de 64 bits, Python 3.12 de 64 bits, cámara USB `GENERAL WEBCAM`, Git, AWS CLI v2 y acceso SSO al perfil local `mlops-p3` para operar con S3. ONNX Runtime 1.30.0 necesita Microsoft Visual C++ Redistributable x64; véase [decisión de runtime](docs/p4/decision-runtime.md). Para recuperar y convertir el original también se necesitan `uv` y DVC 3.67.1 con S3. Para abrir el portal de evaluación en AWS basta un navegador y las credenciales del portal, entregadas al evaluador por privado. Docker Desktop, Compose y las variables locales de [`.env.example`](.env.example) se necesitan únicamente para la alternativa de desarrollo local. No se necesitan claves AWS permanentes.
+En la laptop `edge-laptop-01`: Windows 10 de 64 bits, Python 3.12 de 64 bits, cámara USB `GENERAL WEBCAM`, Git, AWS CLI v2 y un perfil SSO de la cuenta propia para operar con S3. ONNX Runtime 1.30.0 necesita Microsoft Visual C++ Redistributable x64; véase [decisión de runtime](docs/p4/decision-runtime.md). Para recuperar y convertir el original también se necesitan `uv` y DVC 3.67.1 con S3. Para abrir el portal de evaluación en AWS basta un navegador y las credenciales del portal, entregadas al evaluador por privado. Docker Desktop, Compose y las variables locales de [`.env.example`](.env.example) se necesitan únicamente para la alternativa de desarrollo local. No se necesitan claves AWS permanentes.
 
 Tras el inicio rápido, configura el acceso AWS y la cámara en la laptop desde la raíz del repositorio:
 
 ```powershell
-aws sso login --profile mlops-p3
-aws sts get-caller-identity --profile mlops-p3
+$env:AWS_PROFILE = '<tu-perfil-aws>'
+aws sso login --profile $env:AWS_PROFILE
+aws sts get-caller-identity --profile $env:AWS_PROFILE
 python -m edge cameras
 ```
 
-Confirma que la identidad tenga el rol `MLOpsP3`. Para enviar capturas, restaura en `edge/config.yaml` el bucket de la plantilla. Revisa `camera.name` contra la salida de `cameras`; usa `camera.index` solo con `name: null`. `model.path`, `model.version`, `model.sha256` y `model.registry` deben corresponder a [`models/edge_registry.json`](models/edge_registry.json). El archivo local está ignorado por Git. Para trabajar sin envío conserva `aws.bucket: ""`; las capturas se seguirán guardando en `edge/data/`.
+Confirma que la identidad sea de tu cuenta AWS. Para enviar capturas, configura en `edge/config.yaml` el bucket `mlops-p4-edge-captures-738154461779` y tu perfil SSO local. Revisa `camera.name` contra la salida de `cameras`; usa `camera.index` solo con `name: null`. `model.path`, `model.version`, `model.sha256` y `model.registry` deben corresponder a [`models/edge_registry.json`](models/edge_registry.json). El archivo local está ignorado por Git. Para trabajar sin envío conserva `aws.bucket: ""`; las capturas se seguirán guardando en `edge/data/`.
 
 ### Modelos P3 e INT8
 
@@ -156,7 +162,7 @@ El original versionado en S3 se recupera y verifica con el comando existente de 
 ```powershell
 Push-Location app
 uv sync --locked --no-build
-uv run python verify_reload.py --version 1.0.0 --profile mlops-p3
+uv run python verify_reload.py --version 1.0.0 --profile $env:AWS_PROFILE
 Pop-Location
 ```
 
@@ -164,7 +170,7 @@ Queda en `eval_v1.0.0/artifacts/checkpoint/best.pt`. Como alternativa a GitHub C
 
 ```powershell
 if (-not (Test-Path edge/models/model_int8.onnx -PathType Leaf)) {
-  aws s3api get-object --bucket mlops-p3-models-222629887955 --key models/edge/1.0.0-int8/model_int8.onnx --version-id 8xfGLRI8Mlq07SyM9hsODKBfuC1c24ig --profile mlops-p3 edge/models/model_int8.onnx
+  aws s3api get-object --bucket mlops-p3-models-738154461779 --key models/edge/1.0.0-int8/model_int8.onnx --version-id D9Eb6Tdqm4vZMdBpukZ9HU9bzTnR2Ps8 --profile $env:AWS_PROFILE edge/models/model_int8.onnx
   if ($LASTEXITCODE -ne 0) { throw 'No se pudo descargar el modelo desde S3' }
 }
 python -m edge status
@@ -184,7 +190,7 @@ Para el ONNX, conserva la ruta `edge/models/model_int8.onnx` y comprueba su SHA 
 Para **reproducir la conversión** desde un clon limpio, recupera las salidas cacheadas de las etapas `crops` y `manifest` desde el remote DVC `prod`. El perfil se guarda solo en `.dvc/config.local`; `manifest` contiene el CSV que necesita `edge_model.convert`. Desde la raíz, en PowerShell:
 
 ```powershell
-uvx --python 3.12 --from 'dvc[s3]==3.67.1' dvc remote modify --local prod profile mlops-p3
+uvx --python 3.12 --from 'dvc[s3]==3.67.1' dvc remote modify --local prod profile $env:AWS_PROFILE
 uvx --python 3.12 --from 'dvc[s3]==3.67.1' dvc pull -r prod crops
 uvx --python 3.12 --from 'dvc[s3]==3.67.1' dvc pull -r prod manifest
 if (-not (Test-Path 'data/derived/crops/images' -PathType Container)) { throw 'Faltan los recortes DVC' }
@@ -207,11 +213,11 @@ python -m edge status
 
 Para capturar con una ventana (vista en vivo de la cámara y botón *Capturar foto*) en lugar de Enter, ejecuta `python -m edge gui` en la sesión de la laptop; hace lo mismo que `run` ([interfaz gráfica](edge/README.md#interfaz-gráfica-gui)).
 
-En modo manual, Enter captura y `q` sale. `run` ocupa esa terminal; ejecuta `status` en otra terminal o después de salir. Cada imagen completa, recorte, evento y estado de envío queda bajo `edge/data/` (véase [manual edge](edge/README.md)). La inferencia no espera la red. Si se corta WiFi, el evento se conserva localmente y el intento aparece como `failed`; cuando vuelva la red y el SSO esté vigente, `python -m edge retry --pending` reenvía los mismos IDs. `python -m edge retry <capture_id>` permite comprobar un caso; un segundo envío devuelve `already_sent`. El contrato fija `edge-captures/v1/images/{capture_id}.jpg` y `edge-captures/v1/events/{capture_id}.json` en el bucket `mlops-p4-edge-captures-222629887955` ([AWS](docs/p4/aws-capturas.md), [contrato](docs/p4/contrato-evento-edge.md)).
+En modo manual, Enter captura y `q` sale. `run` ocupa esa terminal; ejecuta `status` en otra terminal o después de salir. Cada imagen completa, recorte, evento y estado de envío queda bajo `edge/data/` (véase [manual edge](edge/README.md)). La inferencia no espera la red. Si se corta WiFi, el evento se conserva localmente y el intento aparece como `failed`; cuando vuelva la red y el SSO esté vigente, `python -m edge retry --pending` reenvía los mismos IDs. `python -m edge retry <capture_id>` permite comprobar un caso; un segundo envío devuelve `already_sent`. El contrato fija `edge-captures/v1/images/{capture_id}.jpg` y `edge-captures/v1/events/{capture_id}.json` en el bucket propio `mlops-p4-edge-captures-738154461779` ([AWS original](docs/p4/aws-capturas.md), [contrato](docs/p4/contrato-evento-edge.md)).
 
 ### Abrir Capturas Edge y verificar una captura
 
-Para la evaluación, abre **<http://18.213.105.30/edge/captures>** en un navegador. El portal corre en AWS EC2 (`us-east-1`) y solicita usuario y contraseña mediante autenticación básica; se entregan al evaluador por privado. Consulta la [guía del portal AWS](docs/p4/portal-aws.md) para el despliegue y el acceso. Busca el mismo `capture_id` de `python -m edge status` o de `edge/data/captures.jsonl`. El frontend consulta S3 por medio de `ml-api`; no requiere Docker ni SSO en la computadora del evaluador.
+**Portal original del equipo:** la URL `http://18.213.105.30/edge/captures` corresponde a la cuenta de Karen y se conserva solo como evidencia histórica. El portal propio está pendiente; consulta el [estado de la migración](docs/migracion-fork-aws.md). El frontend consulta S3 por medio de `ml-api`; no requiere Docker ni SSO en la computadora del evaluador.
 
 Para verificar S3 en modo lectura desde un equipo con el perfil SSO `mlops-p3`, sustituye el marcador por un UUID real. No publiques respuestas completas de la API del portal, que contienen URLs prefirmadas:
 

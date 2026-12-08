@@ -15,5 +15,14 @@ variable "existing_oidc_provider_arn" {
 variable "dvc_bucket_name" {
   description = "Bucket of the DVC prod remote that CI may read."
   type        = string
-  default     = "mlops-p2-dvc-cache-222629887955"
+}
+
+variable "github_repository_subject" {
+  description = "GitHub OIDC subject prefix for this fork, e.g. repo:OWNER@OWNER_ID/REPO@REPO_ID. Supply after checking GitHub's immutable repository IDs."
+  type        = string
+
+  validation {
+    condition     = can(regex("^repo:[^:]+/[^:]+$", var.github_repository_subject))
+    error_message = "Provide the repository-specific OIDC subject prefix, beginning with repo:."
+  }
 }

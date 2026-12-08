@@ -7,6 +7,9 @@
 # Las IP NUNCA van en el repo: se pasan por variable de entorno.
 #
 #   export AWS_PROFILE=<perfil-admin>
+#   export EXPECTED_ACCOUNT_ID=<id-de-tu-cuenta-aws>
+#   export EDGE_CAPTURES_BUCKET=<bucket-de-capturas-en-tu-cuenta>
+#   export MODELS_BUCKET=<bucket-de-modelos-en-tu-cuenta>
 #   export ALLOWED_CIDRS="203.0.113.10/32,198.51.100.7/32"   # equipo + profesor
 #   export BUDGET_EMAIL="<correo1>,<correo2>"   # destinatarios de la alerta
 #   bash scripts/aws/portal-infra.sh
@@ -18,6 +21,13 @@ cd "$(dirname "$0")"
 
 : "${ALLOWED_CIDRS:?Define ALLOWED_CIDRS (CIDR separados por coma, p. ej. x.x.x.x/32)}"
 : "${BUDGET_EMAIL:?Define BUDGET_EMAIL (correos separados por coma que reciben la alerta de presupuesto)}"
+: "${EXPECTED_ACCOUNT_ID:?Define EXPECTED_ACCOUNT_ID para evitar desplegar en otra cuenta}"
+: "${EDGE_CAPTURES_BUCKET:?Define EDGE_CAPTURES_BUCKET}"
+: "${MODELS_BUCKET:?Define MODELS_BUCKET}"
+[[ "$EXPECTED_ACCOUNT_ID" =~ ^[0-9]{12}$ ]] || { echo "[portal] EXPECTED_ACCOUNT_ID debe tener 12 dígitos." >&2; exit 1; }
+for bucket in "$EDGE_CAPTURES_BUCKET" "$MODELS_BUCKET"; do
+  [[ "$bucket" =~ ^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$ ]] || { echo "[portal] Nombre de bucket no válido: $bucket" >&2; exit 1; }
+done
 USE_EIP="${USE_EIP:-1}"
 BUDGET_USD="${BUDGET_USD:-10}"
 INSTANCE_TYPE="${INSTANCE_TYPE:-t3.medium}"
@@ -26,10 +36,15 @@ export AWS_REGION=us-east-1 AWS_DEFAULT_REGION=us-east-1
 NAME=mlops-p4-portal
 ROLE=mlops-p4-portal-role
 ACCOUNT_ID="$(aws sts get-caller-identity --query Account --output text)"
-if [ "$ACCOUNT_ID" != "222629887955" ]; then
-  echo "[portal] Cuenta inesperada ($ACCOUNT_ID); deben vivir junto a los buckets (222629887955)." >&2
+if [ "$ACCOUNT_ID" != "$EXPECTED_ACCOUNT_ID" ]; then
+  echo "[portal] Cuenta inesperada ($ACCOUNT_ID); se esperaba $EXPECTED_ACCOUNT_ID." >&2
   exit 1
 fi
+POLICY_FILE="$(mktemp)"
+trap 'rm -f "$POLICY_FILE"' EXIT
+sed -e "s/__EDGE_CAPTURES_BUCKET__/$EDGE_CAPTURES_BUCKET/g" \
+    -e "s/__MODELS_BUCKET__/$MODELS_BUCKET/g" \
+    portal-role-policy.template.json > "$POLICY_FILE"
 
 IFS=',' read -ra CIDRS <<< "$ALLOWED_CIDRS"
 for cidr in "${CIDRS[@]}"; do
@@ -38,6 +53,23 @@ for cidr in "${CIDRS[@]}"; do
     exit 1
   fi
 done
+
+# --- 0. Alerta de presupuesto antes de crear recursos con costo -------------
+SUBSCRIBERS=""
+IFS=',' read -ra MAILS <<< "$BUDGET_EMAIL"
+for mail in "${MAILS[@]}"; do
+  SUBSCRIBERS+="${SUBSCRIBERS:+,}{\"SubscriptionType\":\"EMAIL\",\"Address\":\"$mail\"}"
+done
+if ! aws budgets describe-budget --account-id "$ACCOUNT_ID" --budget-name "$NAME-mensual" >/dev/null 2>&1; then
+  aws budgets create-budget --account-id "$ACCOUNT_ID" \
+    --budget "{\"BudgetName\":\"$NAME-mensual\",\"BudgetLimit\":{\"Amount\":\"$BUDGET_USD\",\"Unit\":\"USD\"},\"TimeUnit\":\"MONTHLY\",\"BudgetType\":\"COST\"}" \
+    --notifications-with-subscribers "[
+      {\"Notification\":{\"NotificationType\":\"ACTUAL\",\"ComparisonOperator\":\"GREATER_THAN\",\"Threshold\":80,\"ThresholdType\":\"PERCENTAGE\"},
+       \"Subscribers\":[$SUBSCRIBERS]},
+      {\"Notification\":{\"NotificationType\":\"FORECASTED\",\"ComparisonOperator\":\"GREATER_THAN\",\"Threshold\":100,\"ThresholdType\":\"PERCENTAGE\"},
+       \"Subscribers\":[$SUBSCRIBERS]}
+    ]"
+fi
 
 # --- 1. Rol de instancia (solo lectura a S3) --------------------------------
 if ! aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
@@ -49,7 +81,7 @@ if ! aws iam get-role --role-name "$ROLE" >/dev/null 2>&1; then
     }' --query Role.RoleName --output text
 fi
 aws iam put-role-policy --role-name "$ROLE" --policy-name s3-solo-lectura \
-  --policy-document "file://portal-role-policy.json"
+  --policy-document "file://$POLICY_FILE"
 aws iam attach-role-policy --role-name "$ROLE" \
   --policy-arn arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
 if ! aws iam get-instance-profile --instance-profile-name "$ROLE" >/dev/null 2>&1; then
@@ -110,23 +142,6 @@ if [ "$USE_EIP" = "1" ]; then
       --query AllocationId --output text)"
     aws ec2 associate-address --instance-id "$INSTANCE_ID" --allocation-id "$ALLOC" >/dev/null
   fi
-fi
-
-# --- 6. Alerta de presupuesto ------------------------------------------------
-SUBSCRIBERS=""
-IFS=',' read -ra MAILS <<< "$BUDGET_EMAIL"
-for mail in "${MAILS[@]}"; do
-  SUBSCRIBERS+="${SUBSCRIBERS:+,}{\"SubscriptionType\":\"EMAIL\",\"Address\":\"$mail\"}"
-done
-if ! aws budgets describe-budget --account-id "$ACCOUNT_ID" --budget-name "$NAME-mensual" >/dev/null 2>&1; then
-  aws budgets create-budget --account-id "$ACCOUNT_ID" \
-    --budget "{\"BudgetName\":\"$NAME-mensual\",\"BudgetLimit\":{\"Amount\":\"$BUDGET_USD\",\"Unit\":\"USD\"},\"TimeUnit\":\"MONTHLY\",\"BudgetType\":\"COST\"}" \
-    --notifications-with-subscribers "[
-      {\"Notification\":{\"NotificationType\":\"ACTUAL\",\"ComparisonOperator\":\"GREATER_THAN\",\"Threshold\":80,\"ThresholdType\":\"PERCENTAGE\"},
-       \"Subscribers\":[$SUBSCRIBERS]},
-      {\"Notification\":{\"NotificationType\":\"FORECASTED\",\"ComparisonOperator\":\"GREATER_THAN\",\"Threshold\":100,\"ThresholdType\":\"PERCENTAGE\"},
-       \"Subscribers\":[$SUBSCRIBERS]}
-    ]"
 fi
 
 echo "[portal] Listo."
