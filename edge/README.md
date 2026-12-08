@@ -7,7 +7,7 @@ modelo local y guarda el resultado como evento del
 ## Instalación
 
 Desde la raíz del repositorio, con **Python 3.12 de 64 bits**, crea un venv propio. `onnxruntime` va fijo
-en 1.30.0, la versión con la que #4 verificó la paridad, y requiere Python >=3.11. Para el recorrido completo del evaluador **sin cámara ni AWS**, sigue el [inicio rápido del README principal](../README.md#inicio-rápido-para-evaluadores-sin-cámara-y-sin-aws):
+en 1.30.0, la versión con la que #4 verificó la paridad, y requiere Python >=3.11. Para el recorrido completo del evaluador **sin cámara ni AWS**, sigue el [inicio rápido del README principal](../README-historico.md#inicio-rápido-para-evaluadores-sin-cámara-y-sin-aws):
 
 ```powershell
 py -3.12 -m venv .venv-edge
@@ -192,7 +192,7 @@ Al reiniciar, la app sigue escribiendo en el mismo log y no repite `capture_id`.
   python -m edge.tools.parity_model --model edge/models/model_int8.onnx --json reports/p4/parity/edge.json
   ```
 
-  `parity_model` necesita un CSV de referencia y las imágenes a las que apunta; el comando anterior usa las 20 referencias cuyos recortes se obtienen por DVC. Para una inferencia **sin cámara ni AWS** desde un clon, el [inicio rápido](../README.md#inicio-rápido-para-evaluadores-sin-cámara-y-sin-aws) usa un CSV de una fila y un recorte histórico ya versionado. Esa comparación reproduce una predicción, no mide accuracy independiente.
+  `parity_model` necesita un CSV de referencia y las imágenes a las que apunta; el comando anterior usa las 20 referencias cuyos recortes se obtienen por DVC. Para una inferencia **sin cámara ni AWS** desde un clon, el [inicio rápido](../README-historico.md#inicio-rápido-para-evaluadores-sin-cámara-y-sin-aws) usa un CSV de una fila y un recorte histórico ya versionado. Esa comparación reproduce una predicción, no mide accuracy independiente.
 
 ## Tests
 

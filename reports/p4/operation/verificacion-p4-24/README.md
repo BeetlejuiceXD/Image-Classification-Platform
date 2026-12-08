@@ -1,6 +1,6 @@
 # P4-24: verificación del recorrido de la app sin cámara (`edge run --image`)
 
-Registra qué se ejecutó para comprobar [#58](https://github.com/Andy-752109/Proyecto04-MLOps/issues/58) y qué falta. Procedimiento: el [inicio rápido para evaluadores](../../../../README.md#inicio-rápido-para-evaluadores-sin-cámara-y-sin-aws). No se abrió cámara ni se usó AWS en ninguna prueba (`aws.bucket: ""`).
+Registra qué se ejecutó para comprobar [#58](https://github.com/Andy-752109/Proyecto04-MLOps/issues/58) y qué falta. Procedimiento: el [inicio rápido para evaluadores](../../../../README-historico.md#inicio-rápido-para-evaluadores-sin-cámara-y-sin-aws). No se abrió cámara ni se usó AWS en ninguna prueba (`aws.bucket: ""`).
 
 | Prueba | Estado |
 |---|---|

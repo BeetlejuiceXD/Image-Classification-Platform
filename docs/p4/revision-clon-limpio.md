@@ -7,10 +7,10 @@ Revisor sugerido: Karen o Ale. Registrar una ejecución real en la sección sigu
 | Paso | Acción desde el clon limpio | Resultado esperado | PASS/FAIL y nota |
 |---|---|---|---|
 | 1 | Clonar `https://github.com/Andy-752109/Proyecto04-MLOps.git`; registrar `git rev-parse HEAD` y `git status --short` | Commit conocido, árbol limpio | PASS (P4-21): `02c82d5` |
-| 2 | Leer [README P4](../../README.md#proyecto-4--clasificación-en-edge), [manual edge](../../edge/README.md) y esta ficha | Dependencias y permisos claros | PASS (P4-21): se siguió solo la sección P4 del README |
+| 2 | Leer [README P4](../../README-historico.md#proyecto-4--clasificación-en-edge), [manual edge](../../edge/README.md) y esta ficha | Dependencias y permisos claros | PASS (P4-21): se siguió solo la sección P4 del README |
 | 3 | En Windows 10 con Python 3.12, instalar `python -m pip install -r edge/requirements.txt` | Dependencias disponibles | Comando ejecutado sin errores (P4-21), Python 3.12.10; las dependencias ya estaban en el Python global (`already satisfied`): no se comprobó una instalación desde cero |
 | 4 | Copiar `edge/config.example.yaml` a `edge/config.yaml`; ejecutar `python -m edge cameras` y ajustar `camera.name` | Cámara USB identificada | PASS (P4-21): `GENERAL WEBCAM`; la plantilla ya traía ese nombre |
-| 5 | `aws sso login --profile mlops-p3`; recuperar P3 con `app/verify_reload.py` según [README](../../README.md#modelos-p3-e-int8) | Checkpoint verificado | PASS parcial (P4-21): SSO con `--use-device-code`; `verify_reload.py` no se ejecutó (no lo necesita la corrida edge) |
+| 5 | `aws sso login --profile mlops-p3`; recuperar P3 con `app/verify_reload.py` según [README](../../README-historico.md#modelos-p3-e-int8) | Checkpoint verificado | PASS parcial (P4-21): SSO con `--use-device-code`; `verify_reload.py` no se ejecutó (no lo necesita la corrida edge) |
 | 6 | Crear `edge/models/`; descargar INT8 por `VersionId` según [registro](../../models/edge_registry.json); `python -m edge status` | `sha256: OK` | PASS (P4-21): `sha256: OK` |
 | 7 | Consultar [conversión](../../reports/p4/conversion/conversion_log.json), [calidad](../../reports/p4/quality/metrics_val.json) y [benchmark](../../reports/p4/benchmark/summary.json) | Cifras y rutas localizables | No ejecutado en P4-21; B.9 reprodujo la paridad (20 referencias, 0 diferencias) |
 | 8 | `python -m edge run` con gato y perro; revisar `edge/data/captures.jsonl` | Clasificación local y UUID por captura | PASS (P4-21): 5 capturas con clase y UUID |
