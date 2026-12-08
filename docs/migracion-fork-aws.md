@@ -11,7 +11,12 @@ Este documento registra la instalación independiente de `BeetlejuiceXD/Proyecto
 - Los tres buckets tienen bloqueo público en sus cuatro opciones, versionado habilitado y cifrado SSE-S3 (`AES256`).
 - `.dvc/config` apunta al bucket propio. `dvc pull -r prod` recuperó datos y `mlflow-store`; `dvc status -c -r prod` reportó `Cache and remote 'prod' are in sync.`
 - Edge local: el ONNX verificó su SHA-256 y clasificó la imagen de referencia como `dog` (0.988). Una captura nueva se envió a `mlops-p4-edge-captures-738154461779`; el evento S3 coincide exactamente con el evento local y la imagen existe.
-- Portal EC2: **pendiente**. El permission set llamado `AdministratorAccess` permite S3, pero AWS negó `ec2:DescribeVpcs`, `iam:GetRole` y `budgets:ViewBudget`; el nombre no implica que tenga la política administrada por AWS del mismo nombre.
+- El usuario agregó la política administrada por AWS `AdministratorAccess` a su permission set y reprovisionó la cuenta. Las consultas de EC2, IAM y Budgets respondieron con el perfil `mlops-admin` de `738154461779`.
+- Portal: presupuesto `mlops-p4-portal-mensual` de USD 10 con avisos al correo privado indicado por el propietario; EC2 `i-0a031a594282f40c8` (`t3.medium`) en `us-east-1`; rol `mlops-p4-portal-role`; security group `sg-03af5484e47ffbaa1` con entrada TCP 80 únicamente desde la IP `/32` actual del propietario y sin SSH.
+- El fork (commit `e2b8366`) se clonó y desplegó en la EC2. Los cinco servicios de Compose quedaron `Up`, MariaDB `healthy`, y `ml-api` tomó credenciales del rol de instancia. Desde la red del propietario, la URL devolvió `401` sin autenticación. Dentro de la EC2, con autenticación, `/`, `/api/health`, `/ml-api/health`, `/ml-api/models` y `/ml-api/edge/captures?limit=2` devolvieron `200`. La API publicó 2 versiones de modelo y 96 capturas; la primera fue la captura nueva enviada por este fork. Su imagen prefirmada se descargó con HTTP 200 como JPEG.
+- El perfil operativo apagó y volvió a encender la EC2; la Elastic IP se conservó y el portal volvió a devolver `401` sin autenticación. `ml-api` tardó más que el frontend en iniciar, pero `/ml-api/health` volvió a `200`. Después la EC2 se dejó `stopped` para detener el cargo de cómputo.
+- La app Edge local, usando `mlops-p4-owner`, clasificó otra imagen como `dog` (0.9875) y envió una captura nueva (`bf28aa3c-62d0-4ed0-804f-7b971044498a`) al bucket propio. Se comprobó el objeto JSON en S3 con SSE-S3; la próxima vez que se encienda el portal aparecerá también en Capturas Edge.
+- El permission set `MLOpsP4Portal` quedó asignado a `heri`. El perfil local `mlops-p4-owner` asumió ese rol y pudo consultar EC2, listar capturas y enviar un comando SSM. La política acotada está en `scripts/aws/portal-permission-set-policy.json`; permite operar esa instancia y su security group, escribir capturas Edge y leer modelos.
 
 El importador del ZIP de Karen se conservó como referencia. El de este fork protege los buckets existentes y actualiza los registros únicamente después de verificar los bytes de los modelos. La cuenta origen de Karen no se modificó.
 
@@ -44,10 +49,29 @@ Pedir también el tamaño y cantidad de objetos por bucket, cifrado/KMS si aplic
 8. Probar el portal con los modelos y capturas propios. Documentar URL, procedimiento para encender/apagar, presupuesto y resultados, sin publicar secretos ni URL prefirmadas.
 9. Si se quiere habilitar la compuerta PROD de GitHub Actions, crear un rol OIDC nuevo que confíe exclusivamente en este fork y configurar `AWS_ROLE_ARN` en el fork. El módulo `terraform/bootstrap/github-oidc` exige ahora el bucket DVC propio y el prefijo OIDC del fork; comprobar los IDs inmutables de GitHub antes de aplicarlo. El workflow solo intenta OIDC en este fork y omite la prueba mientras falte `AWS_ROLE_ARN`.
 
-## Bloqueos actuales
+## Pendiente para cerrar la migración
 
-- Falta acceso EC2, IAM y Budgets para desplegar el portal. Agregar la política administrada por AWS `AdministratorAccess` al permission set temporal o conceder esas acciones de forma acotada. El rol se revisará con STS y consultas de solo lectura antes de crear recursos.
-- Falta publicar los cambios en el fork y confirmar su visibilidad. `gh auth status` reportó sesión inválida; `git ls-remote origin` sí funcionó, pero aún no se probó escritura.
-- Falta presupuesto, EC2, rol de instancia, despliegue del fork y prueba del portal. El acceso inicial será solo desde la IP del propietario.
+- La alerta de presupuesto informa, pero no detiene el gasto automáticamente. Mantener la instancia apagada entre demostraciones.
+- Para uso diario, seleccionar `MLOpsP4Portal` en vez de `AdministratorAccess`. El propietario conserva el acceso de administración de su cuenta para futuras tareas de infraestructura.
+
+El fork público ya contiene la migración S3 en `main` (commit `e2b8366`), publicada mediante `git push` y comprobada con una petición HTTP a GitHub.
 
 El portal histórico usa HTTP con basic auth. Antes de publicar una URL de demostración abierta al público, definir HTTPS o restringir el acceso por IP. La URL, IP y credenciales del despliegue original no se reutilizan.
+
+## Operar esta instalación
+
+El portal propio usa la Elastic IP `3.222.27.110`; su URL es `http://3.222.27.110/`. El grupo de seguridad solo admite la IP actual del propietario. Si cambia de red, actualizar esa regla antes de abrirlo. La contraseña se genera en la EC2 y se guarda únicamente en `/home/ec2-user/portal/.env`; verla desde una sesión privada de AWS Session Manager con `sudo grep '^PORTAL_PASSWORD=' /home/ec2-user/portal/.env`. El usuario del portal es `evaluador`. HTTP no cifra basic auth: usar la demo desde una red de confianza y no reutilizar esa contraseña.
+
+Para actualizar la IP desde esta computadora: `AWS_PROFILE=mlops-p4-owner bash scripts/aws/portal-allow-ip.sh heri`. El script descubre la IP pública actual, añade la regla `/32` nueva y retira la anterior de `heri`.
+
+```bash
+aws sso login --profile mlops-p4-owner
+aws ec2 start-instances --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
+aws ec2 wait instance-running --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
+
+# Al terminar la demostración:
+aws ec2 stop-instances --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
+aws ec2 wait instance-stopped --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
+```
+
+La alerta de USD 10 es un aviso, no un límite ni un apagado automático. El disco EBS y la IPv4 pública siguen generando cargos aunque la EC2 esté detenida.

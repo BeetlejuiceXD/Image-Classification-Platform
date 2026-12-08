@@ -5,35 +5,50 @@
       "Sid": "Consultar",
       "Effect": "Allow",
       "Action": [
-        "ec2:DescribeInstances", "ec2:DescribeInstanceStatus",
-        "ec2:DescribeSecurityGroups", "ec2:DescribeSecurityGroupRules",
+        "ec2:DescribeInstances",
+        "ec2:DescribeInstanceStatus",
+        "ec2:DescribeSecurityGroups",
+        "ec2:DescribeSecurityGroupRules",
         "ec2:DescribeAddresses",
-        "ssm:DescribeInstanceInformation", "ssm:DescribeSessions",
-        "ssm:GetConnectionStatus", "ssm:ListCommands",
-        "ssm:ListCommandInvocations", "ssm:GetCommandInvocation"
+        "ssm:DescribeInstanceInformation",
+        "ssm:DescribeSessions",
+        "ssm:GetConnectionStatus",
+        "ssm:ListCommands",
+        "ssm:ListCommandInvocations",
+        "ssm:GetCommandInvocation"
       ],
       "Resource": "*"
     },
     {
       "Sid": "PrenderApagarPortal",
       "Effect": "Allow",
-      "Action": ["ec2:StartInstances", "ec2:StopInstances", "ec2:RebootInstances"],
-      "Resource": "arn:aws:ec2:us-east-1:222629887955:instance/i-0c333de1158e247e9"
+      "Action": [
+        "ec2:StartInstances",
+        "ec2:StopInstances",
+        "ec2:RebootInstances"
+      ],
+      "Resource": "arn:aws:ec2:us-east-1:738154461779:instance/i-0a031a594282f40c8"
     },
     {
       "Sid": "SessionManagerYComandos",
       "Effect": "Allow",
-      "Action": ["ssm:StartSession", "ssm:SendCommand"],
+      "Action": [
+        "ssm:StartSession",
+        "ssm:SendCommand"
+      ],
       "Resource": [
-        "arn:aws:ec2:us-east-1:222629887955:instance/i-0c333de1158e247e9",
-        "arn:aws:ssm:us-east-1:222629887955:document/SSM-SessionManagerRunShell",
+        "arn:aws:ec2:us-east-1:738154461779:instance/i-0a031a594282f40c8",
+        "arn:aws:ssm:us-east-1:738154461779:document/SSM-SessionManagerRunShell",
         "arn:aws:ssm:us-east-1::document/AWS-RunShellScript"
       ]
     },
     {
       "Sid": "CerrarSesiones",
       "Effect": "Allow",
-      "Action": ["ssm:TerminateSession", "ssm:ResumeSession"],
+      "Action": [
+        "ssm:TerminateSession",
+        "ssm:ResumeSession"
+      ],
       "Resource": "*"
     },
     {
@@ -44,7 +59,42 @@
         "ec2:RevokeSecurityGroupIngress",
         "ec2:UpdateSecurityGroupRuleDescriptionsIngress"
       ],
-      "Resource": "arn:aws:ec2:us-east-1:222629887955:security-group/sg-04a2b1b39342ca35e"
+      "Resource": "arn:aws:ec2:us-east-1:738154461779:security-group/sg-03af5484e47ffbaa1"
+    },
+    {
+      "Sid": "CapturasBucket",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket",
+        "s3:GetBucketLocation"
+      ],
+      "Resource": "arn:aws:s3:::mlops-p4-edge-captures-738154461779"
+    },
+    {
+      "Sid": "CapturasObjetos",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": "arn:aws:s3:::mlops-p4-edge-captures-738154461779/edge-captures/v1/*"
+    },
+    {
+      "Sid": "ModelosSoloLectura",
+      "Effect": "Allow",
+      "Action": [
+        "s3:ListBucket"
+      ],
+      "Resource": "arn:aws:s3:::mlops-p3-models-738154461779"
+    },
+    {
+      "Sid": "ModelosObjetosSoloLectura",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:GetObjectVersion"
+      ],
+      "Resource": "arn:aws:s3:::mlops-p3-models-738154461779/models/*"
     }
   ]
 }

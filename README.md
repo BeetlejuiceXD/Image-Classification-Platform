@@ -2,10 +2,10 @@
 
 > **Fork de portafolio de BeetlejuiceXD.** Proyecto realizado en equipo a partir del
 > [repositorio de Andy](https://github.com/Andy-752109/Proyecto04-MLOps).
-> Los datos y modelos ya están verificados en la cuenta AWS propia `738154461779`;
-> el portal EC2 aún está pendiente. Las URL y evidencias históricas de abajo
-> corresponden al despliegue original del equipo, cuya infraestructura preparó Karen.
-> Consulta el [estado de la migración](docs/migracion-fork-aws.md) antes de usar AWS.
+> Los datos, modelos y portal están verificados en la cuenta AWS propia `738154461779`.
+> La demo se deja apagada entre usos; consulta [cómo encenderla y acceder desde tu IP](docs/migracion-fork-aws.md#operar-esta-instalación).
+> Las otras URL y evidencias históricas de abajo corresponden al despliegue original
+> del equipo, cuya infraestructura preparó Karen.
 
 ## Proyecto 4 — Clasificación en Edge
 
