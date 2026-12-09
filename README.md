@@ -6,7 +6,7 @@ An end-to-end team project that takes a cat-and-dog image classifier from versio
 
 **Collaborators:**
 
-- [Andy](https://github.com/Andy-752109)
+- [Andrea Arevalo](https://github.com/Andy-752109)
 - [Karen Elizabeth González Santana](https://github.com/karenelizabg)
 - [Ale Rayas](https://github.com/AleSarahi)
 - [Heriberto Vlaminck](https://github.com/BeetlejuiceXD)
@@ -85,7 +85,7 @@ The verified AWS portal ran five Compose services on EC2 and showed two model ve
 
 ![Animated architecture of the image classification pipeline, from DVC and model training through Edge inference, S3, and the React portal](docs/architecture/cat_dog_architecture.gif)
 
-The [editable diagram](docs/architecture/cat_dog_architecture.drawio) is available in draw.io format.
+
 
 The data path is DVC and MLflow → selected PyTorch model → ONNX INT8 → local Edge capture and inference → image/event pair in S3 → `ml-api` → React portal. The portal's annotation functions use the Node API, MariaDB, and MinIO. The original P1–P4 infrastructure and decisions remain documented in the [historical README](README-historico.md); account-specific information there may no longer describe this fork.
 
