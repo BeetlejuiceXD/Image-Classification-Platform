@@ -49,29 +49,21 @@ Pedir también el tamaño y cantidad de objetos por bucket, cifrado/KMS si aplic
 8. Probar el portal con los modelos y capturas propios. Documentar URL, procedimiento para encender/apagar, presupuesto y resultados, sin publicar secretos ni URL prefirmadas.
 9. Si se quiere habilitar la compuerta PROD de GitHub Actions, crear un rol OIDC nuevo que confíe exclusivamente en este fork y configurar `AWS_ROLE_ARN` en el fork. El módulo `terraform/bootstrap/github-oidc` exige ahora el bucket DVC propio y el prefijo OIDC del fork; comprobar los IDs inmutables de GitHub antes de aplicarlo. El workflow solo intenta OIDC en este fork y omite la prueba mientras falte `AWS_ROLE_ARN`.
 
-## Pendiente para cerrar la migración
+## Estado posterior de la infraestructura
 
-- La alerta de presupuesto informa, pero no detiene el gasto automáticamente. Mantener la instancia apagada entre demostraciones.
-- Para uso diario, seleccionar `MLOpsP4Portal` en vez de `AdministratorAccess`. El propietario conserva el acceso de administración de su cuenta para futuras tareas de infraestructura.
+El 8 de diciembre de 2026 se probó el flujo [portal bajo demanda](portal-bajo-demanda.md) en la cuenta propia. Se eliminó la instancia original `i-0a031a594282f40c8`, su volumen EBS y la Elastic IP `3.222.27.110`. Después se creó desde el fork una EC2 nueva `i-0524733a2e1875377`, con IP temporal. El script comprobó HTTP 200 en el portal, la API, Models y Capturas Edge, y HTTP 401 sin autenticación. Finalmente `down --yes` eliminó la nueva EC2 y el volumen `vol-04daf6894c259fb70`. `status` confirmó que no queda EC2 del portal ni Elastic IP; los buckets de modelos y capturas siguen accesibles.
 
-El fork público ya contiene la migración S3 en `main` (commit `e2b8366`), publicada mediante `git push` y comprobada con una petición HTTP a GitHub.
-
-El portal histórico usa HTTP con basic auth. Antes de publicar una URL de demostración abierta al público, definir HTTPS o restringir el acceso por IP. La URL, IP y credenciales del despliegue original no se reutilizan.
-
-## Operar esta instalación
-
-El portal propio usa la Elastic IP `3.222.27.110`; su URL es `http://3.222.27.110/`. El grupo de seguridad solo admite la IP actual del propietario. Si cambia de red, actualizar esa regla antes de abrirlo. La contraseña se genera en la EC2 y se guarda únicamente en `/home/ec2-user/portal/.env`; verla desde una sesión privada de AWS Session Manager con `sudo grep '^PORTAL_PASSWORD=' /home/ec2-user/portal/.env`. El usuario del portal es `evaluador`. HTTP no cifra basic auth: usar la demo desde una red de confianza y no reutilizar esa contraseña.
-
-Para actualizar la IP desde esta computadora: `AWS_PROFILE=mlops-p4-owner bash scripts/aws/portal-allow-ip.sh heri`. El script descubre la IP pública actual, añade la regla `/32` nueva y retira la anterior de `heri`.
+Para la próxima demo, ejecuta desde la raíz del fork:
 
 ```bash
-aws sso login --profile mlops-p4-owner
-aws ec2 start-instances --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
-aws ec2 wait instance-running --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
-
-# Al terminar la demostración:
-aws ec2 stop-instances --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
-aws ec2 wait instance-stopped --profile mlops-p4-owner --region us-east-1 --instance-ids i-0a031a594282f40c8
+bash scripts/aws/portal-demo.sh up
+bash scripts/aws/portal-demo.sh status
+# Al terminar:
+bash scripts/aws/portal-demo.sh down --yes
 ```
 
-La alerta de USD 10 es un aviso, no un límite ni un apagado automático. El disco EBS y la IPv4 pública siguen generando cargos aunque la EC2 esté detenida.
+Cada reconstrucción crea una contraseña y una IPv4 nuevas. El grupo de seguridad solo admite la IP actual del propietario. Para obtener la contraseña, entra por Session Manager con `AdministratorAccess` y sigue la [guía de operación](portal-bajo-demanda.md). El permiso `MLOpsP4Portal` todavía apunta al ID de la EC2 antigua para SSM, por lo que no permite una sesión en una instancia recreada. No se debe reutilizar la URL histórica.
+
+La alerta de presupuesto de USD 10 informa, pero no limita ni detiene el gasto. Tras `down --yes` se conservan S3, IAM, el security group y el presupuesto. S3 sigue cobrando por los objetos almacenados.
+
+El fork público contiene la migración y los scripts de reconstrucción en `main`. El portal usa HTTP con basic auth y acceso restringido por IP; no se ha configurado HTTPS público.

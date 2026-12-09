@@ -44,9 +44,9 @@ done
 REPO=https://github.com/BeetlejuiceXD/Proyecto04-MLOps.git
 PORTAL_DIR=/home/ec2-user/portal
 git clone "$REPO" "$PORTAL_DIR"
+echo "[portal] Fork: $(git -C "$PORTAL_DIR" rev-parse --short HEAD)"
 chown -R ec2-user:ec2-user "$PORTAL_DIR"
 cd "$PORTAL_DIR"
-echo "[portal] Fork: $(git rev-parse --short HEAD)"
 
 # Credenciales nuevas para cada instalación; no se imprimen en el log.
 umask 077

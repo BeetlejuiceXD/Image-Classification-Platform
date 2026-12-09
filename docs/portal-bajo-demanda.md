@@ -2,9 +2,12 @@
 
 Este fork puede recrear el portal P4 en la cuenta `738154461779` sin guardar una AMI privada. El código y la receta están en GitHub; los modelos y las capturas Edge permanecen en los buckets S3 de esta cuenta. La EC2 se crea desde Amazon Linux 2023, clona el fork, genera contraseñas nuevas y construye los cinco contenedores. La primera vez puede tardar varios minutos.
 
+**Prueba real del 8 de diciembre de 2026:** se eliminó la EC2 anterior y su Elastic IP; `up` creó una EC2 nueva (`i-0524733a2e1875377`) con IP temporal. El script verificó con autenticación `/`, `/api/health`, `/ml-api/health`, `/ml-api/models` y `/ml-api/edge/captures?limit=1` con HTTP 200, y sin autenticación `/` con HTTP 401. Después, `down --yes` terminó la EC2 y eliminó su volumen `vol-04daf6894c259fb70`. `status` confirmó que no hay EC2 del portal ni Elastic IP, y los buckets de modelos y capturas siguen accesibles. Esta prueba confirma el arranque y las respuestas de la API; la navegación manual de una nueva sesión no se repitió.
+
 ## Preparación única en esta Mac
 
 - Tener AWS CLI v2 y una sesión SSO de la cuenta en `~/.aws/config` llamada `mlops`, con el permission set `AdministratorAccess` asignado a `heri`. El script crea un perfil administrador **temporal** y lo borra al salir; no copia claves.
+- Para entrar por Session Manager a una EC2 recreada, elegir `AdministratorAccess`. El permission set `MLOpsP4Portal` aún referencia el ID de la instancia anterior en su política SSM y no sirve para abrir una sesión en la nueva EC2.
 - Mantener los buckets `mlops-p3-models-738154461779` y `mlops-p4-edge-captures-738154461779`. El primero alimenta Models; el segundo alimenta Capturas Edge. El bucket DVC `mlops-p2-dvc-cache-738154461779` permite `dvc pull` y reproducir los datos del proyecto.
 - Conservar el presupuesto `mlops-p4-portal-mensual`. Si ya no existe, ejecutar el comando `up` con `BUDGET_EMAIL=<tu-correo>` para crear una alerta antes de la EC2. La alerta no es un límite de gasto.
 

@@ -17,7 +17,7 @@ The project began with an image annotation portal, then added a reproducible DVC
 
 The Edge application can capture from a camera or classify an existing image. It verifies the model's SHA-256, runs inference locally, saves the image and a validated JSON event under the same `capture_id`, and uploads both to S3 in the background. Failed uploads remain on disk and can be retried without repeating inference. The portal reads models and captures through `ml-api`; the browser does not access S3 directly.
 
-The fork's three private S3 buckets hold the DVC/MLflow data, model releases, and Edge captures. The import, model hashes, a new Edge upload, and the portal's **Models** and **Edge Captures** views were verified in Heri's account. The demo EC2 was stopped after recording. Automated reconstruction of a new EC2 from this fork has been prepared but has **not yet been validated end to end in AWS**.
+The fork's three private S3 buckets hold the DVC/MLflow data, model releases, and Edge captures. The import, model hashes, a new Edge upload, and the portal's **Models** and **Edge Captures** views were verified in Heri's account. On December 8, 2026, the portal was rebuilt from this fork on a fresh EC2, its endpoints passed the automated checks, and the EC2 and EBS volume were deleted. No Elastic IP remains reserved for the portal.
 
 ### Measured results
 
@@ -79,7 +79,7 @@ Open `http://localhost:8080`. The [historical development guide](README-historic
 
 ### AWS demo portal
 
-The verified AWS portal ran five Compose services on EC2 and showed two model versions and Edge capture images from the fork's buckets. It did not run MLflow or training. See the [migration record](docs/migracion-fork-aws.md) for what was checked in Heri's account. A [rebuild-on-demand guide](docs/portal-bajo-demanda.md) and scripts are prepared, but their `up`/`down` flow is still awaiting a real AWS test. A stopped EC2 can still incur EBS and reserved public IPv4 charges.
+The verified AWS portal ran five Compose services on EC2 and showed two model versions and Edge capture images from the fork's buckets. It did not run MLflow or training. The [rebuild-on-demand guide](docs/portal-bajo-demanda.md) explains the tested `up` / `down --yes` flow. Each run creates a new EC2 and temporary public IP; `down --yes` terminates the instance and deletes its EBS volume while retaining S3, IAM, the security group, and the budget. See the [migration record](docs/migracion-fork-aws.md) for the verification details.
 
 ## Architecture
 
