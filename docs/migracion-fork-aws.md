@@ -1,6 +1,6 @@
 # Migración del fork a una cuenta AWS propia
 
-Este documento registra la instalación independiente de `BeetlejuiceXD/Proyecto04-MLOps` en la cuenta `738154461779`. El despliegue de octubre de 2026 descrito en `docs/p4/portal-aws.md` es evidencia histórica de la cuenta del equipo; sus IDs, IP y costos no describen la instalación nueva.
+Este documento registra la instalación independiente de `BeetlejuiceXD/Image-Classification-Platform` en la cuenta `738154461779`. El despliegue de octubre de 2026 descrito en `docs/p4/portal-aws.md` es evidencia histórica de la cuenta del equipo; sus IDs, IP y costos no describen la instalación nueva.
 
 ## Estado comprobado el 8 de diciembre de 2026
 

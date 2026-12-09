@@ -40,8 +40,8 @@ The two variants predicted the same class for all 131 validation crops. On the m
 Requirements: Windows x64, Python 3.12, and the verified `model_int8.onnx` file. Inference itself works offline; the ONNX binary is **not committed to Git** and must first be obtained from the private model bucket with authorized access or copied from a verified delivery. The [detailed walkthrough](README-historico.md#inicio-rápido-para-evaluadores-sin-cámara-y-sin-aws) covers PowerShell setup and troubleshooting.
 
 ```powershell
-git clone https://github.com/BeetlejuiceXD/Proyecto04-MLOps.git
-cd Proyecto04-MLOps
+git clone https://github.com/BeetlejuiceXD/Image-Classification-Platform.git
+cd Image-Classification-Platform
 py -3.12 -m venv .venv-edge
 .\.venv-edge\Scripts\Activate.ps1
 python -m pip install -r edge/requirements.txt

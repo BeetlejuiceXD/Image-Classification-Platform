@@ -41,7 +41,7 @@ for attempt in $(seq 1 12); do
   sleep 5
 done
 [ -n "$ACCOUNT_ID" ] || { echo '[portal] El rol de instancia aún no tiene credenciales.' >&2; exit 1; }
-REPO=https://github.com/BeetlejuiceXD/Proyecto04-MLOps.git
+REPO=https://github.com/BeetlejuiceXD/Image-Classification-Platform.git
 PORTAL_DIR=/home/ec2-user/portal
 git clone "$REPO" "$PORTAL_DIR"
 echo "[portal] Fork: $(git -C "$PORTAL_DIR" rev-parse --short HEAD)"
