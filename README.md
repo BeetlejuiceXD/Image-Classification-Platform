@@ -31,7 +31,9 @@ The two variants predicted the same class for all 131 validation crops. On the m
 
 ## Video
 
-> **Pending:** add the recorded demo video here.
+
+https://github.com/user-attachments/assets/ba03ee15-abe1-4b84-a26e-f7cc1a8c3b4b
+
 
 ## Install and run
 
